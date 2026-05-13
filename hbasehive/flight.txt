@@ -1,0 +1,230 @@
+# Flight Information System — HBase & HiveQL Steps Only
+
+## Step 2: Open HBase Shell
+
+```bash
+hbase shell
+```
+
+---
+
+## Step 3: Create Flight Information Table in HBase
+
+```sql
+create 'flightinfo','info','schedule','delay'
+```
+
+```sql
+list
+```
+
+```sql
+describe 'flightinfo'
+```
+
+---
+
+## Step 4: Insert Data into HBase Table
+
+### Insert Flight F101
+
+```sql
+put 'flightinfo','F101','info:airline','AirIndia'
+put 'flightinfo','F101','info:source','Pune'
+put 'flightinfo','F101','info:destination','Delhi'
+put 'flightinfo','F101','schedule:departure','10:00'
+put 'flightinfo','F101','schedule:arrival','12:00'
+put 'flightinfo','F101','delay:departure_delay','15'
+```
+
+### Insert Flight F102
+
+```sql
+put 'flightinfo','F102','info:airline','Indigo'
+put 'flightinfo','F102','info:source','Mumbai'
+put 'flightinfo','F102','info:destination','Bangalore'
+put 'flightinfo','F102','schedule:departure','14:00'
+put 'flightinfo','F102','schedule:arrival','16:00'
+put 'flightinfo','F102','delay:departure_delay','25'
+```
+
+### Insert Flight F103
+
+```sql
+put 'flightinfo','F103','info:airline','SpiceJet'
+put 'flightinfo','F103','info:source','Chennai'
+put 'flightinfo','F103','info:destination','Hyderabad'
+put 'flightinfo','F103','schedule:departure','18:00'
+put 'flightinfo','F103','schedule:arrival','19:30'
+put 'flightinfo','F103','delay:departure_delay','10'
+```
+
+### View All Records
+
+```sql
+scan 'flightinfo'
+```
+
+---
+
+## Step 5: Create, Alter, and Drop Test Table in HBase
+
+### Create Test Table
+
+```sql
+create 'testtable','cf1'
+```
+
+### Add New Column Family
+
+```sql
+alter 'testtable','cf2'
+```
+
+### Verify Table Structure
+
+```sql
+describe 'testtable'
+```
+
+### Disable Test Table
+
+```sql
+disable 'testtable'
+```
+
+### Drop Test Table
+
+```sql
+drop 'testtable'
+```
+
+---
+
+## Step 6: Exit HBase Shell and Open Hive
+
+```sql
+exit
+```
+
+```bash
+hive
+```
+
+---
+
+## Step 7: Create and Use Hive Database
+
+```sql
+CREATE DATABASE flightdb;
+```
+
+```sql
+USE flightdb;
+```
+
+---
+
+## Step 8: Create External Hive Table for HBase Integration
+
+```sql
+CREATE EXTERNAL TABLE flightinfo(
+ flightid STRING,
+ airline STRING,
+ source STRING,
+ destination STRING,
+ departure STRING,
+ arrival STRING,
+ departure_delay INT
+)
+STORED BY 'org.apache.hadoop.hive.hbase.HBaseStorageHandler'
+WITH SERDEPROPERTIES (
+ "hbase.columns.mapping" =
+ ":key,
+ info:airline,
+ info:source,
+ info:destination,
+ schedule:departure,
+ schedule:arrival,
+ delay:departure_delay"
+)
+TBLPROPERTIES ("hbase.table.name" = "flightinfo");
+```
+
+---
+
+## Step 9: Display All Records Using Hive
+
+```sql
+SELECT * FROM flightinfo;
+```
+
+---
+
+## Step 10: Find Total Departure Delay
+
+```sql
+SELECT SUM(departure_delay) AS total_delay
+FROM flightinfo;
+```
+
+---
+
+## Step 11: Find Average Departure Delay
+
+```sql
+SELECT AVG(departure_delay) AS average_delay
+FROM flightinfo;
+```
+
+---
+
+## Step 12: Create Index on Flight Table
+
+```sql
+CREATE INDEX idx_airline
+ON TABLE flightinfo(airline)
+AS 'COMPACT'
+WITH DEFERRED REBUILD;
+```
+
+---
+
+## Step 13: Rebuild Index
+
+```sql
+ALTER INDEX idx_airline ON flightinfo REBUILD;
+```
+
+---
+
+## Step 14: Show Indexes
+
+```sql
+SHOW INDEXES ON flightinfo;
+```
+
+---
+
+## Step 15: Enable Optimizer and Verify Index Usage
+
+```sql
+SET hive.optimize.index.filter=true;
+```
+
+```sql
+EXPLAIN
+SELECT *
+FROM flightinfo
+WHERE airline='AirIndia';
+```
+
+---
+
+## Step 16: Run Additional Verification Query
+
+```sql
+SELECT flightid, airline, departure_delay
+FROM flightinfo
+WHERE departure_delay > 10;
+```

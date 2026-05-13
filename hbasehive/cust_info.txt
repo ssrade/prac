@@ -1,0 +1,379 @@
+# Customer Information System — HBase & HiveQL Steps Only
+
+## Step 1: Open Hive Shell
+
+```bash
+hive
+```
+
+---
+
+## Step 2: Create Customer Information Table in Hive
+
+```sql
+CREATE TABLE customer_info(
+ cust_id INT,
+ cust_name STRING,
+ order_id INT
+)
+ROW FORMAT DELIMITED
+FIELDS TERMINATED BY ',';
+```
+
+---
+
+## Step 3: Create Order Information Table in Hive
+
+```sql
+CREATE TABLE order_info(
+ order_id INT,
+ item_id INT,
+ quantity INT
+)
+ROW FORMAT DELIMITED
+FIELDS TERMINATED BY ',';
+```
+
+---
+
+## Step 4: Create Item Information Table in Hive
+
+```sql
+CREATE TABLE item_info(
+ item_id INT,
+ item_name STRING,
+ item_price INT
+)
+ROW FORMAT DELIMITED
+FIELDS TERMINATED BY ',';
+```
+
+---
+
+## Step 5: Create Sample Data Files in Linux Terminal
+
+### Exit Hive First
+
+```sql
+exit;
+```
+
+### Create customer.txt
+
+```bash
+nano customer.txt
+```
+
+Paste this data:
+
+```text
+1,Rahul,101
+2,Amit,102
+3,Priya,103
+```
+
+Save and exit:
+
+```text
+Ctrl + O
+Enter
+Ctrl + X
+```
+
+### Create order.txt
+
+```bash
+nano order.txt
+```
+
+Paste this data:
+
+```text
+101,1001,2
+102,1002,1
+103,1003,5
+```
+
+Save and exit:
+
+```text
+Ctrl + O
+Enter
+Ctrl + X
+```
+
+### Create item.txt
+
+```bash
+nano item.txt
+```
+
+Paste this data:
+
+```text
+1001,Laptop,50000
+1002,Mobile,20000
+1003,Keyboard,1000
+```
+
+Save and exit:
+
+```text
+Ctrl + O
+Enter
+Ctrl + X
+```
+
+---
+
+## Step 6: Open Hive Again
+
+```bash
+hive
+```
+
+---
+
+## Step 7: Load Customer Data into Hive
+
+```sql
+LOAD DATA LOCAL INPATH '/home/cloudera/customer.txt'
+INTO TABLE customer_info;
+```
+
+---
+
+## Step 8: Load Order Data into Hive
+
+```sql
+LOAD DATA LOCAL INPATH '/home/cloudera/order.txt'
+INTO TABLE order_info;
+```
+
+---
+
+## Step 9: Load Item Data into Hive
+
+```sql
+LOAD DATA LOCAL INPATH '/home/cloudera/item.txt'
+INTO TABLE item_info;
+```
+
+---
+
+## Step 10: Verify Loaded Data
+
+```sql
+SELECT * FROM customer_info;
+```
+
+```sql
+SELECT * FROM order_info;
+```
+
+```sql
+SELECT * FROM item_info;
+```
+
+---
+
+## Step 11: Perform Join Operation in Hive
+
+```sql
+SELECT
+ c.cust_id,
+ c.cust_name,
+ o.order_id,
+ i.item_name,
+ o.quantity,
+ i.item_price,
+ (o.quantity * i.item_price) AS total_cost
+FROM customer_info c
+JOIN order_info o
+ON c.order_id = o.order_id
+JOIN item_info i
+ON o.item_id = i.item_id;
+```
+
+---
+
+## Step 12: Create Index on Customer Information Table
+
+```sql
+CREATE INDEX idx_customer
+ON TABLE customer_info(cust_name)
+AS 'COMPACT'
+WITH DEFERRED REBUILD;
+```
+
+---
+
+## Step 13: Rebuild Index
+
+```sql
+ALTER INDEX idx_customer ON customer_info REBUILD;
+```
+
+---
+
+## Step 14: Show Indexes
+
+```sql
+SHOW INDEXES ON customer_info;
+```
+
+---
+
+## Step 15: Enable Optimizer
+
+```sql
+SET hive.optimize.index.filter=true;
+```
+
+---
+
+## Step 16: Verify Index Usage
+
+```sql
+EXPLAIN
+SELECT *
+FROM customer_info
+WHERE cust_name='Rahul';
+```
+
+---
+
+## Step 17: Find Total Sales
+
+```sql
+SELECT SUM(o.quantity * i.item_price) AS total_sales
+FROM order_info o
+JOIN item_info i
+ON o.item_id = i.item_id;
+```
+
+---
+
+## Step 18: Find Average Sales
+
+```sql
+SELECT AVG(o.quantity * i.item_price) AS average_sales
+FROM order_info o
+JOIN item_info i
+ON o.item_id = i.item_id;
+```
+
+---
+
+## Step 19: Find Order Details with Maximum Cost
+
+```sql
+SELECT
+ o.order_id,
+ i.item_name,
+ o.quantity,
+ i.item_price,
+ (o.quantity * i.item_price) AS total_cost
+FROM order_info o
+JOIN item_info i
+ON o.item_id = i.item_id
+ORDER BY total_cost DESC
+LIMIT 1;
+```
+
+---
+
+## Step 20: Exit Hive
+
+```sql
+exit;
+```
+
+---
+
+## Step 21: Open HBase Shell
+
+```bash
+hbase shell
+```
+
+---
+
+## Step 22: Create HBase Table
+
+```sql
+create 'customer_hbase','cust'
+```
+
+---
+
+## Step 23: Exit HBase Shell
+
+```sql
+exit
+```
+
+---
+
+## Step 24: Open Hive Again
+
+```bash
+hive
+```
+
+---
+
+## Step 25: Create Hive-HBase External Mapping Table
+
+```sql
+CREATE EXTERNAL TABLE customer_hbase_hive(
+ cust_id STRING,
+ cust_name STRING,
+ order_id STRING
+)
+STORED BY 'org.apache.hadoop.hive.hbase.HBaseStorageHandler'
+WITH SERDEPROPERTIES (
+ "hbase.columns.mapping" =
+ ":key,
+ cust:name,
+ cust:orderid"
+)
+TBLPROPERTIES ("hbase.table.name" = "customer_hbase");
+```
+
+---
+
+## Step 26: Transfer Data from Hive Table to HBase Table
+
+```sql
+INSERT INTO TABLE customer_hbase_hive
+SELECT
+ CAST(cust_id AS STRING),
+ cust_name,
+ CAST(order_id AS STRING)
+FROM customer_info;
+```
+
+---
+
+## Step 27: Exit Hive
+
+```sql
+exit;
+```
+
+---
+
+## Step 28: Open HBase Shell Again
+
+```bash
+hbase shell
+```
+
+---
+
+## Step 29: Display Records in HBase
+
+```sql
+scan 'customer_hbase'
+```

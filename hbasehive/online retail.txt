@@ -1,0 +1,316 @@
+                         HBASE AND HIVEQL APPLICATION
+                         ON ONLINERETAIL DATASET
+
+--------------------------------------------------------------------------
+
+AIM:
+To perform data analysis on the OnlineRetail dataset using HiveQL and HBase.
+
+Operations Performed:
+1. Create and Load table with Online Retail data in Hive.
+2. Create Index on Online Retail Table in Hive.
+3. Find total and average sales in Hive.
+4. Find Order details with maximum cost.
+5. Find Customer details with maximum order total.
+6. Find Country with maximum and minimum sale.
+7. Create External Hive Table connected to HBase.
+8. Display records from HBase table.
+
+--------------------------------------------------------------------------
+
+REQUIREMENTS:
+1. Hadoop
+2. Hive
+3. HBase
+4. OnlineRetail.csv dataset
+
+--------------------------------------------------------------------------
+
+STEP 1: START HADOOP SERVICES
+
+Open terminal and execute:
+
+start-dfs.sh
+
+start-yarn.sh
+
+Check services:
+
+jps
+
+Expected Output:
+
+NameNode
+DataNode
+SecondaryNameNode
+ResourceManager
+NodeManager
+
+--------------------------------------------------------------------------
+
+STEP 2: START HIVE
+
+Command:
+
+hive
+
+--------------------------------------------------------------------------
+
+STEP 3: CREATE DATABASE IN HIVE
+
+HiveQL Commands:
+
+CREATE DATABASE retaildb;
+
+USE retaildb;
+
+--------------------------------------------------------------------------
+
+STEP 4: CREATE HIVE TABLE
+
+CREATE TABLE online_retail(
+InvoiceNo STRING,
+StockCode STRING,
+Description STRING,
+Quantity INT,
+InvoiceDate STRING,
+UnitPrice DOUBLE,
+CustomerID STRING,
+Country STRING
+)
+ROW FORMAT DELIMITED
+FIELDS TERMINATED BY ','
+STORED AS TEXTFILE;
+
+--------------------------------------------------------------------------
+
+STEP 5: UPLOAD DATASET TO HDFS
+
+Open another terminal and execute:
+
+hdfs dfs -mkdir /retaildata
+
+hdfs dfs -put OnlineRetail.csv /retaildata
+
+Verify dataset:
+
+hdfs dfs -ls /retaildata
+
+--------------------------------------------------------------------------
+
+STEP 6: LOAD DATA INTO HIVE TABLE
+
+LOAD DATA INPATH '/retaildata/OnlineRetail.csv'
+INTO TABLE online_retail;
+
+--------------------------------------------------------------------------
+
+STEP 7: DISPLAY TABLE RECORDS
+
+SELECT * FROM online_retail LIMIT 10;
+
+--------------------------------------------------------------------------
+
+STEP 8: CREATE INDEX ON HIVE TABLE
+
+CREATE INDEX retail_index
+ON TABLE online_retail(CustomerID)
+AS 'COMPACT'
+WITH DEFERRED REBUILD;
+
+Build index:
+
+ALTER INDEX retail_index ON online_retail REBUILD;
+
+Display indexes:
+
+SHOW INDEXES ON online_retail;
+
+--------------------------------------------------------------------------
+
+STEP 9: FIND TOTAL SALES
+
+Formula:
+Total Sales = Quantity * UnitPrice
+
+Query:
+
+SELECT SUM(Quantity * UnitPrice) AS Total_Sales
+FROM online_retail;
+
+--------------------------------------------------------------------------
+
+STEP 10: FIND AVERAGE SALES
+
+SELECT AVG(Quantity * UnitPrice) AS Average_Sales
+FROM online_retail;
+
+--------------------------------------------------------------------------
+
+STEP 11: FIND ORDER DETAILS WITH MAXIMUM COST
+
+SELECT *
+FROM online_retail
+ORDER BY (Quantity * UnitPrice) DESC
+LIMIT 1;
+
+--------------------------------------------------------------------------
+
+STEP 12: FIND CUSTOMER DETAILS WITH MAXIMUM ORDER TOTAL
+
+SELECT CustomerID,
+SUM(Quantity * UnitPrice) AS Total_Order
+FROM online_retail
+GROUP BY CustomerID
+ORDER BY Total_Order DESC
+LIMIT 1;
+
+--------------------------------------------------------------------------
+
+STEP 13: FIND COUNTRY WITH MAXIMUM SALE
+
+SELECT Country,
+SUM(Quantity * UnitPrice) AS Total_Sale
+FROM online_retail
+GROUP BY Country
+ORDER BY Total_Sale DESC
+LIMIT 1;
+
+--------------------------------------------------------------------------
+
+STEP 14: FIND COUNTRY WITH MINIMUM SALE
+
+SELECT Country,
+SUM(Quantity * UnitPrice) AS Total_Sale
+FROM online_retail
+GROUP BY Country
+ORDER BY Total_Sale ASC
+LIMIT 1;
+
+--------------------------------------------------------------------------
+
+STEP 15: EXIT HIVE
+
+exit;
+
+--------------------------------------------------------------------------
+
+STEP 16: START HBASE
+
+Command:
+
+start-hbase.sh
+
+Verify services:
+
+jps
+
+Expected Output:
+
+HMaster
+HRegionServer
+
+--------------------------------------------------------------------------
+
+STEP 17: OPEN HBASE SHELL
+
+hbase shell
+
+--------------------------------------------------------------------------
+
+STEP 18: CREATE HBASE TABLE
+
+create 'online_retail_hbase','retail_info'
+
+Verify table:
+
+list
+
+--------------------------------------------------------------------------
+
+STEP 19: INSERT RECORDS INTO HBASE
+
+put 'online_retail_hbase','1','retail_info:InvoiceNo','536365'
+
+put 'online_retail_hbase','1','retail_info:StockCode','85123A'
+
+put 'online_retail_hbase','1','retail_info:Description','WHITE HANGING HEART'
+
+put 'online_retail_hbase','1','retail_info:Quantity','6'
+
+put 'online_retail_hbase','1','retail_info:UnitPrice','2.55'
+
+put 'online_retail_hbase','1','retail_info:Country','United Kingdom'
+
+--------------------------------------------------------------------------
+
+STEP 20: DISPLAY RECORDS FROM HBASE TABLE
+
+scan 'online_retail_hbase'
+
+--------------------------------------------------------------------------
+
+STEP 21: EXIT HBASE SHELL
+
+exit
+
+--------------------------------------------------------------------------
+
+STEP 22: START HIVE AGAIN
+
+hive
+
+Use database:
+
+USE retaildb;
+
+--------------------------------------------------------------------------
+
+STEP 23: CREATE EXTERNAL HIVE TABLE CONNECTED TO HBASE
+
+CREATE EXTERNAL TABLE hbase_online_retail(
+id STRING,
+InvoiceNo STRING,
+StockCode STRING,
+Description STRING,
+Quantity STRING,
+UnitPrice STRING,
+Country STRING
+)
+STORED BY 'org.apache.hadoop.hive.hbase.HBaseStorageHandler'
+WITH SERDEPROPERTIES (
+"hbase.columns.mapping" =
+":key,retail_info:InvoiceNo,
+retail_info:StockCode,
+retail_info:Description,
+retail_info:Quantity,
+retail_info:UnitPrice,
+retail_info:Country"
+)
+TBLPROPERTIES ("hbase.table.name" = "online_retail_hbase");
+
+--------------------------------------------------------------------------
+
+STEP 24: DISPLAY HBASE RECORDS THROUGH HIVE
+
+SELECT * FROM hbase_online_retail;
+
+--------------------------------------------------------------------------
+
+OUTPUT:
+1. Hive table created successfully.
+2. Dataset loaded successfully.
+3. Index created successfully.
+4. Sales analysis queries executed successfully.
+5. HBase table created successfully.
+6. Hive connected with HBase successfully.
+7. Records displayed successfully.
+
+--------------------------------------------------------------------------
+
+CONCLUSION:
+Thus, an application using HiveQL and HBase for the OnlineRetail dataset
+was successfully implemented. Various analytical queries were executed in
+Hive and the Hive-HBase integration was demonstrated successfully.
+
+--------------------------------------------------------------------------

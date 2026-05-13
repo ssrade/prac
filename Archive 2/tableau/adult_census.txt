@@ -1,0 +1,392 @@
+                    DATA VISUALIZATION USING TABLEAU
+                     ON ADULT CENSUS DATASET
+
+======================================================================
+AIM
+======================================================================
+
+To perform various data visualization operations using Tableau on the
+Adult Census Bureau dataset and analyze demographic and income-related
+information.
+
+======================================================================
+SOFTWARE USED
+======================================================================
+
+1. Tableau
+
+======================================================================
+DATASET USED
+======================================================================
+
+1. Adult Census Dataset (adult.csv)
+
+======================================================================
+DATASET ATTRIBUTES
+======================================================================
+
+| Attribute         | Description                          |
+|-------------------|--------------------------------------|
+| Age               | Age of individual                    |
+| Workclass         | Type of employment                   |
+| fnlwgt            | Final weight                         |
+| Education         | Educational qualification            |
+| Education-num     | Education number                     |
+| Marital-status    | Marital status                       |
+| Occupation        | Job occupation                       |
+| Relationship      | Family relationship                  |
+| Race              | Race category                        |
+| Sex               | Gender                               |
+| Capital-gain      | Capital gain                         |
+| Capital-loss      | Capital loss                         |
+| Hours-per-week    | Weekly working hours                 |
+| Native-country    | Country name                         |
+| Income            | Salary class                         |
+
+======================================================================
+STEP 1 : IMPORT DATASET INTO TABLEAU
+======================================================================
+
+1. Open Tableau software.
+
+2. On the left side under "Connect", click on:
+      -> Text File
+
+3. Browse the system and select:
+      -> adult.csv
+
+4. Click:
+      -> Open
+
+5. Tableau opens the Data Source page.
+
+6. Drag the table "adult.csv" from the left panel and drop it into
+   the center workspace.
+
+7. Verify that dataset preview appears below.
+
+8. If columns appear as F1, F2, F3 etc., rename them properly.
+
+======================================================================
+COLUMN RENAMING
+======================================================================
+
+| Old Name | New Name         |
+|-----------|------------------|
+| F1        | Age              |
+| F2        | Workclass        |
+| F3        | fnlwgt           |
+| F4        | Education        |
+| F5        | Education-num    |
+| F6        | Marital-status   |
+| F7        | Occupation       |
+| F8        | Relationship     |
+| F9        | Race             |
+| F10       | Sex              |
+| F11       | Capital-gain     |
+| F12       | Capital-loss     |
+| F13       | Hours-per-week   |
+| F14       | Native-country   |
+| F15       | Income           |
+
+9. To rename:
+      -> Double click field name
+      -> Type new name
+      -> Press Enter
+
+10. Click:
+       -> Sheet 1
+
+======================================================================
+a. FIND AND PLOT INCOME CLASS OF PEOPLE WHOSE EDUCATION IS
+   MASTER'S AND DOCTORATE
+======================================================================
+
+PROCEDURE
+
+1. Click on:
+      -> New Worksheet icon at bottom
+
+2. From the left Data pane, locate:
+      -> Education
+
+3. Drag:
+      -> Education
+   and drop into:
+      -> Filters shelf
+
+4. A filter window opens.
+
+5. Select only:
+      -> Masters
+      -> Doctorate
+
+6. Click:
+      -> OK
+
+7. Drag:
+      -> Income
+   and drop into:
+      -> Columns shelf
+
+8. Drag:
+      -> adult.csv (Count)
+   and drop into:
+      -> Rows shelf
+
+9. Tableau automatically creates graph.
+
+10. Drag:
+       -> Income
+    and drop into:
+       -> Color option in Marks card
+
+11. Click:
+       -> Show Me
+
+12. Select:
+       -> Bar Chart
+
+OBSERVATION
+
+People with Master’s and Doctorate education generally belong to
+higher salary classes.
+
+======================================================================
+b. FIND AND PLOT INCOME CLASS OF PEOPLE WHO HAVE PRIVATE JOBS
+======================================================================
+
+PROCEDURE
+
+1. Click:
+      -> New Worksheet
+
+2. Drag:
+      -> Workclass
+   into:
+      -> Filters shelf
+
+3. Select:
+      -> Private
+
+4. Click:
+      -> OK
+
+5. Drag:
+      -> Income
+   into:
+      -> Columns shelf
+
+6. Drag:
+      -> adult.csv (Count)
+   into:
+      -> Rows shelf
+
+7. Drag:
+      -> Income
+   into:
+      -> Color option in Marks card
+
+8. Click:
+      -> Show Me
+
+9. Select:
+      -> Pie Chart or Bar Chart
+
+OBSERVATION
+
+Most people working in private jobs belong to the <=50K salary class.
+
+======================================================================
+c. FIND AND PLOT YEARLY SALES COMPARISON
+======================================================================
+
+OBSERVATION
+
+The Adult Census dataset does not contain sales or yearly data.
+
+Therefore yearly sales comparison cannot be performed.
+
+======================================================================
+d. FIND AND PLOT COUNTRY WISE STATISTICS ON GEOSPATIAL GRAPH
+======================================================================
+
+PROCEDURE
+
+1. Click:
+      -> New Worksheet
+
+2. Locate:
+      -> Native-country
+
+3. Right click:
+      -> Native-country
+
+4. Select:
+      -> Geographic Role
+      -> Country/Region
+
+5. Double click:
+      -> Native-country
+
+6. Tableau automatically generates world map.
+
+7. Drag:
+      -> adult.csv (Count)
+   into:
+      -> Color
+
+8. Drag:
+      -> adult.csv (Count)
+   into:
+      -> Size
+
+9. Click:
+      -> Show Me
+
+10. Select:
+       -> Filled Map
+
+OBSERVATION
+
+United States contains the highest number of records.
+
+======================================================================
+e. PLOT AGEWISE EDUCATION VS SALARY STATISTICS
+======================================================================
+
+PROCEDURE
+
+1. Click:
+      -> New Worksheet
+
+2. Drag:
+      -> Age
+   into:
+      -> Columns shelf
+
+3. Drag:
+      -> adult.csv (Count)
+   into:
+      -> Rows shelf
+
+4. Drag:
+      -> Education
+   into:
+      -> Color option in Marks card
+
+5. Drag:
+      -> Income
+   into:
+      -> Detail or Filters
+
+6. Click:
+      -> Show Me
+
+7. Select:
+      -> Scatter Plot
+
+OBSERVATION
+
+Higher education levels generally correspond to higher salary
+categories.
+
+======================================================================
+f. PLOT COUNTRYWISE MALE FEMALE RATIO
+======================================================================
+
+PROCEDURE
+
+1. Click:
+      -> New Worksheet
+
+2. Drag:
+      -> Native-country
+   into:
+      -> Rows shelf
+
+3. Drag:
+      -> adult.csv (Count)
+   into:
+      -> Columns shelf
+
+4. Drag:
+      -> Sex
+   into:
+      -> Color option in Marks card
+
+5. Click:
+      -> Show Me
+
+6. Select:
+      -> Stacked Bar Chart
+
+OBSERVATION
+
+Male population is higher than female population in most countries.
+
+======================================================================
+g. PLOT INCOME CLASS BASED ON WORKCLASS
+   (GOVERNMENT AND OTHER)
+======================================================================
+
+PROCEDURE
+
+1. Click:
+      -> New Worksheet
+
+2. Drag:
+      -> Workclass
+   into:
+      -> Filters shelf
+
+3. Select:
+      -> Federal-gov
+      -> Local-gov
+      -> State-gov
+
+4. Click:
+      -> OK
+
+5. Drag:
+      -> Income
+   into:
+      -> Columns shelf
+
+6. Drag:
+      -> adult.csv (Count)
+   into:
+      -> Rows shelf
+
+7. Drag:
+      -> Workclass
+   into:
+      -> Color option in Marks card
+
+8. Click:
+      -> Show Me
+
+9. Select:
+      -> Stacked Bar Chart
+
+OBSERVATION
+
+Government employees show better salary distribution compared to
+other workclasses.
+
+======================================================================
+RESULT
+======================================================================
+
+Various visualizations such as bar charts, scatter plots, stacked
+charts, and geospatial maps were successfully created using Tableau
+on the Adult Census dataset.
+
+======================================================================
+CONCLUSION
+======================================================================
+
+The Adult Census dataset was successfully analyzed and visualized
+using Tableau. Different visualizations helped understand relationships
+between salary, education, gender, country, workclass, and age
+effectively.

@@ -1,0 +1,530 @@
+[cloudera@quickstart logs]$ tail -20 hadoop-cloudera-namenode-quickstart.cloudera.out
+/usr/lib/hadoop-hdfs/bin/hdfs: line 34: /usr/lib/hadoop-hdfs/bin/../libexec/hdfs-config.sh: No such file or directory
+/usr/lib/hadoop-hdfs/bin/hdfs: line 309: exec: : not found
+ulimit -a for user cloudera
+core file size          (blocks, -c) 0
+data seg size           (kbytes, -d) unlimited
+scheduling priority             (-e) 0
+file size               (blocks, -f) unlimited
+pending signals                 (-i) 30493
+max locked memory       (kbytes, -l) 64
+max memory size         (kbytes, -m) unlimited
+open files                      (-n) 1024
+pipe size            (512 bytes, -p) 8
+POSIX message queues     (bytes, -q) 819200
+real-time priority              (-r) 0
+stack size              (kbytes, -s) 10240
+cpu time               (seconds, -t) unlimited
+max user processes              (-u) 1024
+virtual memory          (kbytes, -v) unlimited
+file locks                      (-x) unlimited
+[cloudera@quickstart logs]$ ^C
+[cloudera@quickstart logs]$ tail -20 hadoop-cloudera-datanode-quickstart.cloudera.out
+/usr/lib/hadoop-hdfs/bin/hdfs: line 34: /usr/lib/hadoop-hdfs/bin/../libexec/hdfs-config.sh: No such file or directory
+/usr/lib/hadoop-hdfs/bin/hdfs: line 309: exec: : not found
+ulimit -a for user cloudera
+core file size          (blocks, -c) 0
+data seg size           (kbytes, -d) unlimited
+scheduling priority             (-e) 0
+file size               (blocks, -f) unlimited
+pending signals                 (-i) 30493
+max locked memory       (kbytes, -l) 64
+max memory size         (kbytes, -m) unlimited
+open files                      (-n) 1024
+pipe size            (512 bytes, -p) 8
+POSIX message queues     (bytes, -q) 819200
+real-time priority              (-r) 0
+stack size              (kbytes, -s) 10240
+cpu time               (seconds, -t) unlimited
+max user processes              (-u) 1024
+virtual memory          (kbytes, -v) unlimited
+file locks                      (-x) unlimited
+[cloudera@quickstart logs]$ 
+
+
+
+hello world hello hadoop
+hello mapreduce world
+
+import java.io.IOException;
+import java.util.StringTokenizer;
+
+import org.apache.hadoop.conf.Configuration;
+import org.apache.hadoop.fs.Path;
+import org.apache.hadoop.io.IntWritable;
+import org.apache.hadoop.io.Text;
+import org.apache.hadoop.mapreduce.Job;
+import org.apache.hadoop.mapreduce.Mapper;
+import org.apache.hadoop.mapreduce.Reducer;
+import org.apache.hadoop.mapreduce.lib.input.FileInputFormat;
+import org.apache.hadoop.mapreduce.lib.output.FileOutputFormat;
+
+public class WordCount {
+
+  public static class TokenizerMapper
+       extends Mapper<Object, Text, Text, IntWritable>{
+
+    private final static IntWritable one = new IntWritable(1);
+    private Text word = new Text();
+
+    public void map(Object key, Text value, Context context
+                    ) throws IOException, InterruptedException {
+      StringTokenizer itr = new StringTokenizer(value.toString());
+      while (itr.hasMoreTokens()) {
+        word.set(itr.nextToken());
+        context.write(word, one);
+      }
+    }
+  }
+
+  public static class IntSumReducer
+       extends Reducer<Text,IntWritable,Text,IntWritable> {
+    private IntWritable result = new IntWritable();
+
+    public void reduce(Text key, Iterable<IntWritable> values,
+                       Context context
+                       ) throws IOException, InterruptedException {
+      int sum = 0;
+      for (IntWritable val : values) {
+        sum += val.get();
+      }
+      result.set(sum);
+      context.write(key, result);
+    }
+  }
+
+  public static void main(String[] args) throws Exception {
+    Configuration conf = new Configuration();
+    Job job = Job.getInstance(conf, "word count");
+    job.setJarByClass(WordCount.class);
+    job.setMapperClass(TokenizerMapper.class);
+    job.setCombinerClass(IntSumReducer.class);
+    job.setReducerClass(IntSumReducer.class);
+    job.setOutputKeyClass(Text.class);
+    job.setOutputValueClass(IntWritable.class);
+    FileInputFormat.addInputPath(job, new Path(args[0]));
+    FileOutputFormat.setOutputPath(job, new Path(args[1]));
+    System.exit(job.waitForCompletion(true) ? 0 : 1);
+  }
+}
+
+
+
+
+
+
+
+
+
+
+
+import java.io.IOException;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+
+import org.apache.hadoop.conf.Configuration;
+import org.apache.hadoop.fs.Path;
+import org.apache.hadoop.io.DoubleWritable;
+import org.apache.hadoop.io.Text;
+import org.apache.hadoop.mapreduce.Job;
+import org.apache.hadoop.mapreduce.Mapper;
+import org.apache.hadoop.mapreduce.Reducer;
+import org.apache.hadoop.mapreduce.lib.input.FileInputFormat;
+import org.apache.hadoop.mapreduce.lib.output.FileOutputFormat;
+
+public class LogTime {
+
+    public static class LogMapper
+            extends Mapper<Object, Text, Text, DoubleWritable> {
+
+        private Text user = new Text();
+        private DoubleWritable duration = new DoubleWritable();
+
+        public void map(Object key, Text value, Context context)
+                throws IOException, InterruptedException {
+
+            try {
+                String line = value.toString();
+
+                String[] parts = line.split(",");
+
+                if (parts.length < 8) {
+                    return;
+                }
+
+                String ipAddress = parts[1].trim();
+                String loginTime = parts[5].trim();
+                String logoutTime = parts[7].trim();
+
+                SimpleDateFormat sdf = new SimpleDateFormat("M/d/yyyy H:mm");
+
+                Date login = sdf.parse(loginTime);
+                Date logout = sdf.parse(logoutTime);
+
+                long diff = logout.getTime() - login.getTime();
+
+                double minutes = diff / (1000.0 * 60.0);
+
+                if (minutes >= 0) {
+                    user.set(ipAddress);
+                    duration.set(minutes);
+                    context.write(user, duration);
+                }
+
+            } catch (Exception e) {
+                // skip invalid records
+            }
+        }
+    }
+
+    public static class LogReducer
+            extends Reducer<Text, DoubleWritable, Text, DoubleWritable> {
+
+        private DoubleWritable result = new DoubleWritable();
+
+        public void reduce(Text key, Iterable<DoubleWritable> values, Context context)
+                throws IOException, InterruptedException {
+
+            double totalMinutes = 0;
+
+            for (DoubleWritable val : values) {
+                totalMinutes += val.get();
+            }
+
+            result.set(totalMinutes);
+            context.write(key, result);
+        }
+    }
+
+    public static void main(String[] args) throws Exception {
+
+        Configuration conf = new Configuration();
+
+        Job job = Job.getInstance(conf, "Log Time Calculation");
+
+        job.setJarByClass(LogTime.class);
+
+        job.setMapperClass(LogMapper.class);
+        job.setReducerClass(LogReducer.class);
+
+        job.setOutputKeyClass(Text.class);
+        job.setOutputValueClass(DoubleWritable.class);
+
+        FileInputFormat.addInputPath(job, new Path(args[0]));
+        FileOutputFormat.setOutputPath(job, new Path(args[1]));
+
+        System.exit(job.waitForCompletion(true) ? 0 : 1);
+    }
+}
+
+
+
+
+import java.io.IOException;
+
+import org.apache.hadoop.conf.Configuration;
+import org.apache.hadoop.fs.Path;
+import org.apache.hadoop.io.FloatWritable;
+import org.apache.hadoop.io.Text;
+import org.apache.hadoop.mapreduce.Job;
+import org.apache.hadoop.mapreduce.Mapper;
+import org.apache.hadoop.mapreduce.Reducer;
+import org.apache.hadoop.mapreduce.lib.input.FileInputFormat;
+import org.apache.hadoop.mapreduce.lib.output.FileOutputFormat;
+
+public class MovieRecommendation {
+
+    public static class MovieMapper
+            extends Mapper<Object, Text, Text, FloatWritable> {
+
+        private Text movieId = new Text();
+        private FloatWritable ratingValue = new FloatWritable();
+
+        public void map(Object key, Text value, Context context)
+                throws IOException, InterruptedException {
+
+            String line = value.toString();
+
+            // Skip header
+            if (line.startsWith("userId")) {
+                return;
+            }
+
+            String[] fields = line.split(",");
+
+            if (fields.length == 4) {
+                String movie = fields[1];
+                float rating = Float.parseFloat(fields[2]);
+
+                movieId.set(movie);
+                ratingValue.set(rating);
+
+                context.write(movieId, ratingValue);
+            }
+        }
+    }
+
+    public static class MovieReducer
+            extends Reducer<Text, FloatWritable, Text, Text> {
+
+        public void reduce(Text key, Iterable<FloatWritable> values, Context context)
+                throws IOException, InterruptedException {
+
+            float sum = 0;
+            int count = 0;
+
+            for (FloatWritable val : values) {
+                sum += val.get();
+                count++;
+            }
+
+            float average = sum / count;
+
+            // Recommend only movies with average rating >= 4.0
+            if (average >= 4.0) {
+                context.write(key, new Text("Average Rating = " + average + ", Total Ratings = " + count));
+            }
+        }
+    }
+
+    public static void main(String[] args) throws Exception {
+
+        Configuration conf = new Configuration();
+
+        Job job = Job.getInstance(conf, "Movie Recommendation");
+
+        job.setJarByClass(MovieRecommendation.class);
+
+        job.setMapperClass(MovieMapper.class);
+        job.setReducerClass(MovieReducer.class);
+
+        job.setOutputKeyClass(Text.class);
+        job.setOutputValueClass(Text.class);
+
+        job.setMapOutputKeyClass(Text.class);
+        job.setMapOutputValueClass(FloatWritable.class);
+
+        FileInputFormat.addInputPath(job, new Path(args[0]));
+        FileOutputFormat.setOutputPath(job, new Path(args[1]));
+
+        System.exit(job.waitForCompletion(true) ? 0 : 1);
+    }
+}
+
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+import java.io.IOException;
+import java.util.HashSet;
+
+import org.apache.hadoop.conf.Configuration;
+import org.apache.hadoop.fs.Path;
+import org.apache.hadoop.io.Text;
+import org.apache.hadoop.mapreduce.Job;
+import org.apache.hadoop.mapreduce.Mapper;
+import org.apache.hadoop.mapreduce.Reducer;
+import org.apache.hadoop.mapreduce.lib.input.FileInputFormat;
+import org.apache.hadoop.mapreduce.lib.output.FileOutputFormat;
+
+public class MusicAnalysis {
+
+    // ---------------- MAPPER ----------------
+    public static class MusicMapper extends Mapper<Object, Text, Text, Text> {
+
+        public void map(Object key, Text value, Context context)
+                throws IOException, InterruptedException {
+
+            String line = value.toString();
+
+            // Skip header
+            if (line.startsWith("UserId")) {
+                return;
+            }
+
+            String[] data = line.split(",");
+
+            String userId = data[0];
+            String trackId = data[1];
+            String shared = data[2];
+
+            // Output:
+            // key   = TrackId
+            // value = UserId,Shared
+            context.write(new Text(trackId),
+                    new Text(userId + "," + shared));
+        }
+    }
+
+    // ---------------- REDUCER ----------------
+    public static class MusicReducer extends Reducer<Text, Text, Text, Text> {
+
+        public void reduce(Text key, Iterable<Text> values, Context context)
+                throws IOException, InterruptedException {
+
+            HashSet<String> uniqueUsers = new HashSet<>();
+
+            int sharedCount = 0;
+
+            for (Text val : values) {
+
+                String[] data = val.toString().split(",");
+
+                String userId = data[0];
+                int shared = Integer.parseInt(data[1]);
+
+                // Add user to set
+                uniqueUsers.add(userId);
+
+                // Count shared tracks
+                sharedCount += shared;
+            }
+
+            int uniqueListenerCount = uniqueUsers.size();
+
+            // Output format:
+            // TrackId   UniqueListeners,SharedCount
+            context.write(key,
+                    new Text(uniqueListenerCount + "," + sharedCount));
+        }
+    }
+
+    // ---------------- MAIN ----------------
+    public static void main(String[] args) throws Exception {
+
+        Configuration conf = new Configuration();
+
+        Job job = Job.getInstance(conf, "Music Analysis");
+
+        job.setJarByClass(MusicAnalysis.class);
+
+        job.setMapperClass(MusicMapper.class);
+
+        job.setReducerClass(MusicReducer.class);
+
+        job.setOutputKeyClass(Text.class);
+
+        job.setOutputValueClass(Text.class);
+
+        FileInputFormat.addInputPath(job, new Path(args[0]));
+
+        FileOutputFormat.setOutputPath(job, new Path(args[1]));
+
+        System.exit(job.waitForCompletion(true) ? 0 : 1);
+    }
+}
+
+
+
+
+----------------------------------------------------------------------------------------------------------------------------------------
+
+import java.io.IOException;
+
+import org.apache.hadoop.conf.Configuration;
+import org.apache.hadoop.fs.Path;
+import org.apache.hadoop.io.Text;
+import org.apache.hadoop.mapreduce.Job;
+import org.apache.hadoop.mapreduce.Mapper;
+import org.apache.hadoop.mapreduce.Reducer;
+import org.apache.hadoop.mapreduce.lib.input.FileInputFormat;
+import org.apache.hadoop.mapreduce.lib.output.FileOutputFormat;
+
+public class MusicRadioSkip {
+
+    // ---------------- MAPPER ----------------
+    public static class MusicMapper extends Mapper<Object, Text, Text, Text> {
+
+        public void map(Object key, Text value, Context context)
+                throws IOException, InterruptedException {
+
+            String line = value.toString();
+
+            // Skip header
+            if (line.startsWith("UserId")) {
+                return;
+            }
+
+            String[] data = line.split(",");
+
+            String trackId = data[1];
+            String radio = data[3];
+            String skip = data[4];
+
+            // key = TrackId
+            // value = Radio,Skip
+            context.write(new Text(trackId),
+                    new Text(radio + "," + skip));
+        }
+    }
+
+    // ---------------- REDUCER ----------------
+    public static class MusicReducer extends Reducer<Text, Text, Text, Text> {
+
+        public void reduce(Text key, Iterable<Text> values, Context context)
+                throws IOException, InterruptedException {
+
+            int radioCount = 0;
+            int skipCount = 0;
+
+            for (Text val : values) {
+
+                String[] data = val.toString().split(",");
+
+                int radio = Integer.parseInt(data[0]);
+                int skip = Integer.parseInt(data[1]);
+
+                radioCount += radio;
+                skipCount += skip;
+            }
+
+            // Output:
+            // TrackId   RadioCount,SkipCount
+            context.write(key,
+                    new Text(radioCount + "," + skipCount));
+        }
+    }
+
+    // ---------------- MAIN ----------------
+    public static void main(String[] args) throws Exception {
+
+        Configuration conf = new Configuration();
+
+        Job job = Job.getInstance(conf, "Music Radio Skip Analysis");
+
+        job.setJarByClass(MusicRadioSkip.class);
+
+        job.setMapperClass(MusicMapper.class);
+
+        job.setReducerClass(MusicReducer.class);
+
+        job.setOutputKeyClass(Text.class);
+
+        job.setOutputValueClass(Text.class);
+
+        FileInputFormat.addInputPath(job, new Path(args[0]));
+
+        FileOutputFormat.setOutputPath(job, new Path(args[1]));
+
+        System.exit(job.waitForCompletion(true) ? 0 : 1);
+    }
+}
+
+
+
+
+
+cd /home/cloudera
+
+hdfs dfs -ls /
+
+hdfs dfs -mkdir /input1
+
+hdfs dfs -put /home/cloudera/word.txt /input1/
+
+hdfs dfs -cat /input1/word.txt
+
+hadoop jar /home/cloudera/Untitled.jar countword /input1/word.txt /output1
+
+hdfs dfs -ls /output1
+
+hdfs dfs -cat /output1/part-r-00000

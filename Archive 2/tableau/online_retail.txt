@@ -1,0 +1,777 @@
+TABLEAU RETAIL DATASET VISUALIZATION – COMPLETE STEP-BY-STEP DOCUMENTATION
+
+===============================================================================
+AIM
+===============================================================================
+
+Perform various data visualization operations using Tableau on the Retail Dataset
+to answer business-related analytical questions.
+
+===============================================================================
+SOFTWARE REQUIRED
+===============================================================================
+
+1. Tableau Desktop / Tableau Public
+2. Retail Dataset (CSV / Excel File)
+
+===============================================================================
+DATASET FIELDS USED
+===============================================================================
+
+Field Name        Purpose
+------------------------------------------------------------
+Country           Country-wise analysis
+Description       Product Name
+Invoice No        Purchase Order Number
+Invoice Date      Date Analysis
+Customer ID       Customer Analysis
+Quantity          Quantity Sold
+Total Sales       Sales Amount
+Unit Price        Product Price
+
+===============================================================================
+UNDERSTANDING TABLEAU SCREEN
+===============================================================================
+
+When Tableau opens, the screen contains multiple sections:
+
+1. Data Pane
+   - Located on the left side
+   - Contains all dataset fields
+
+2. Rows Shelf
+   - Used for vertical categories
+
+3. Columns Shelf
+   - Used for horizontal values
+
+4. Marks Card
+   - Used for color, size, labels, tooltip
+
+5. Filters Shelf
+   - Used to filter data
+
+6. Show Me Panel
+   - Used to select chart types
+
+7. Worksheet Tabs
+   - Used to switch between sheets
+
+8. Dashboard Tab
+   - Used to create dashboards
+
+===============================================================================
+IMPORTANT TABLEAU OPERATIONS
+===============================================================================
+
+HOW TO DRAG A FIELD
+-------------------
+1. Move mouse over field name
+2. Press and hold left mouse button
+3. Drag field to required shelf
+4. Release mouse button
+
+HOW TO REMOVE A FIELD
+---------------------
+1. Click field pill
+2. Drag outside shelf
+3. Release mouse button
+
+OR
+
+1. Right click field
+2. Select Remove
+
+BLUE AND GREEN PILLS
+--------------------
+
+Blue  = Discrete Field
+Green = Continuous Field
+
+HOW TO RENAME A WORKSHEET
+-------------------------
+1. Double click worksheet tab
+2. Type worksheet name
+3. Press Enter
+
+HOW TO OPEN SHOW ME PANEL
+-------------------------
+1. Go to top-right corner
+2. Click “Show Me”
+3. Chart options appear
+
+===============================================================================
+IMPORTING DATASET INTO TABLEAU
+===============================================================================
+
+STEP 1: OPEN TABLEAU
+--------------------
+1. Launch Tableau Desktop
+2. Home screen appears
+
+STEP 2: CONNECT DATASET
+-----------------------
+1. On left side under “Connect”
+2. Choose:
+   - Microsoft Excel (for Excel file)
+   - Text File (for CSV file)
+
+3. File explorer opens
+4. Browse Retail dataset location
+5. Select dataset file
+6. Click “Open”
+7. Tableau imports dataset
+8. Data Source page opens
+9. Verify records appear
+10. Click “Sheet 1”
+
+STEP 3: VERIFY DATA TYPES
+-------------------------
+
+Symbol       Meaning
+--------------------------------
+Abc          String
+#            Number
+Calendar     Date
+Globe        Geographic Field
+
+Verify:
+- Invoice Date = Date Type
+- Country = Geographic Role
+- Total Sales = Number
+
+===============================================================================
+QUESTION SET 1
+===============================================================================
+
+===============================================================================
+1(a) FIND AND PLOT TOP 10 PRODUCTS BASED ON TOTAL SALE
+===============================================================================
+
+OBJECTIVE
+---------
+Find products generating highest sales.
+
+STEP 1: CREATE NEW WORKSHEET
+----------------------------
+1. Click “New Worksheet” icon
+2. Right click Sheet tab
+3. Click Rename
+4. Type:
+   Top 10 Products
+
+STEP 2: ADD PRODUCT FIELD
+-------------------------
+1. In Data Pane locate “Description”
+2. Click and hold “Description”
+3. Drag to Rows Shelf
+4. Release mouse button
+
+STEP 3: ADD SALES FIELD
+-----------------------
+1. Locate “Total Sales”
+2. Drag to Columns Shelf
+3. Release mouse button
+
+Result:
+Horizontal bars appear
+
+STEP 4: SORT DESCENDING
+-----------------------
+1. Click descending sort icon
+
+OR
+
+1. Right click Description
+2. Select Sort
+3. Choose:
+   - Sort by Field
+   - Field = Total Sales
+   - Aggregation = SUM
+   - Order = Descending
+
+STEP 5: APPLY TOP 10 FILTER
+---------------------------
+1. Right click Description
+2. Click Filter
+3. Open “Top” tab
+4. Select:
+   - By Field
+   - Top = 10
+   - SUM(Total Sales)
+
+5. Click OK
+
+STEP 6: SELECT VISUALIZATION
+----------------------------
+1. Click “Show Me”
+2. Select Horizontal Bar Chart
+
+FINAL RESULT
+-------------
+Displays Top 10 products with highest sales.
+
+===============================================================================
+1(b) FIND AND PLOT PRODUCT CONTRIBUTION TO TOTAL SALE
+===============================================================================
+
+OBJECTIVE
+---------
+Show percentage contribution of each product.
+
+STEP 1: CREATE WORKSHEET
+------------------------
+Rename sheet:
+Product Contribution
+
+STEP 2: ADD PRODUCT NAME
+------------------------
+1. Drag Description → Rows
+
+STEP 3: ADD SALES
+-----------------
+1. Drag Total Sales → Columns
+
+STEP 4: CONVERT TO PERCENTAGE
+-----------------------------
+1. Click dropdown on SUM(Total Sales)
+2. Select:
+   Quick Table Calculation
+3. Choose:
+   Percent of Total
+
+STEP 5: SELECT PIE CHART
+------------------------
+1. Click Show Me
+2. Select Pie Chart
+
+STEP 6: CONFIGURE PIE CHART
+---------------------------
+1. Drag Description → Color
+2. Drag SUM(Total Sales) → Angle
+3. Drag SUM(Total Sales) → Label
+
+FINAL RESULT
+-------------
+Pie chart showing contribution percentage.
+
+===============================================================================
+1(c) FIND AND PLOT MONTH-WISE SALES IN YEAR 2010
+===============================================================================
+
+OBJECTIVE
+---------
+Analyze monthly sales trend for 2010.
+
+STEP 1: CREATE WORKSHEET
+------------------------
+Rename:
+2010 Monthly Sales
+
+STEP 2: FILTER YEAR 2010
+------------------------
+1. Drag Invoice Date → Filters
+2. Select Years
+3. Click Next
+4. Select 2010
+5. Click OK
+
+STEP 3: ADD MONTH
+-----------------
+1. Drag Invoice Date → Columns
+2. Click dropdown on Invoice Date
+3. Select:
+   - Month
+   - Discrete
+
+STEP 4: ADD SALES
+-----------------
+1. Drag Total Sales → Rows
+
+STEP 5: SORT DESCENDING
+-----------------------
+1. Click descending sort icon
+
+STEP 6: SELECT VISUALIZATION
+----------------------------
+Choose:
+Bar Chart
+
+FINAL RESULT
+-------------
+Displays month-wise sales in descending order.
+
+===============================================================================
+1(d) FIND AND PLOT MOST LOYAL CUSTOMERS
+===============================================================================
+
+OBJECTIVE
+---------
+Find customers with maximum purchase frequency.
+
+STEP 1: CREATE WORKSHEET
+------------------------
+Rename:
+Loyal Customers
+
+STEP 2: ADD CUSTOMER ID
+-----------------------
+1. Drag Customer ID → Rows
+
+STEP 3: ADD INVOICE NUMBER
+--------------------------
+1. Drag Invoice No → Columns
+
+STEP 4: CONVERT TO COUNT
+------------------------
+1. Click dropdown on Invoice No
+2. Select:
+   Measure → Count
+
+STEP 5: SORT DESCENDING
+-----------------------
+1. Click descending sort icon
+
+STEP 6: OPTIONAL TOP 10 FILTER
+------------------------------
+1. Right click Customer ID
+2. Filter
+3. Top Tab
+4. Top 10 by COUNT(Invoice No)
+
+STEP 7: SELECT VISUALIZATION
+----------------------------
+Choose:
+Horizontal Bar Chart
+
+FINAL RESULT
+-------------
+Shows most loyal customers.
+
+===============================================================================
+1(e) FIND AND PLOT YEARLY SALES COMPARISON
+===============================================================================
+
+OBJECTIVE
+---------
+Compare yearly sales.
+
+STEP 1: CREATE WORKSHEET
+------------------------
+Rename:
+Yearly Sales Comparison
+
+STEP 2: ADD YEAR
+----------------
+1. Drag Invoice Date → Columns
+2. Click dropdown
+3. Select Year
+
+STEP 3: ADD SALES
+-----------------
+1. Drag Total Sales → Rows
+
+STEP 4: SELECT VISUALIZATION
+----------------------------
+Choose:
+- Line Chart
+OR
+- Bar Chart
+
+STEP 5: ADD LABELS
+------------------
+1. Drag SUM(Total Sales) → Label
+
+FINAL RESULT
+-------------
+Displays yearly sales comparison.
+
+===============================================================================
+1(f) FIND AND PLOT COUNTRY-WISE SALES ON GEOSPATIAL GRAPH
+===============================================================================
+
+OBJECTIVE
+---------
+Display country-wise sales geographically.
+
+STEP 1: CREATE WORKSHEET
+------------------------
+Rename:
+Country Sales Map
+
+STEP 2: CREATE MAP
+------------------
+1. Double click Country
+
+Result:
+Tableau automatically creates map
+
+STEP 3: ADD SALES
+-----------------
+1. Drag Total Sales → Color
+2. Drag Total Sales → Size
+
+STEP 4: ADD LABELS
+------------------
+1. Drag Country → Label
+2. Drag Total Sales → Label
+
+STEP 5: SELECT MAP TYPE
+-----------------------
+Choose:
+- Filled Map
+OR
+- Symbol Map
+
+FINAL RESULT
+-------------
+Displays country-wise sales map.
+
+===============================================================================
+QUESTION SET 2
+===============================================================================
+
+===============================================================================
+2(a) FIND AND PLOT COUNTRY-WISE POPULAR PRODUCT
+===============================================================================
+
+OBJECTIVE
+---------
+Find highest selling product in each country.
+
+STEP 1: CREATE WORKSHEET
+------------------------
+Rename:
+Country Popular Product
+
+STEP 2: ADD COUNTRY
+-------------------
+1. Drag Country → Rows
+
+STEP 3: ADD PRODUCT NAME
+------------------------
+1. Drag Description below Country in Rows
+
+STEP 4: ADD SALES
+-----------------
+1. Drag Total Sales → Columns
+
+STEP 5: CREATE RANK FIELD
+-------------------------
+1. Go to Analysis → Create Calculated Field
+2. Name:
+   Product Rank
+
+3. Formula:
+
+RANK(SUM([Total Sales]))
+
+4. Click OK
+
+STEP 6: APPLY FILTER
+--------------------
+1. Drag Product Rank → Filters
+2. Select value = 1
+
+STEP 7: SELECT VISUALIZATION
+----------------------------
+Choose:
+Horizontal Bar Chart
+
+FINAL RESULT
+-------------
+Displays most popular product country-wise.
+
+===============================================================================
+2(b) FIND AND PLOT BOTTOM 10 PRODUCTS
+===============================================================================
+
+OBJECTIVE
+---------
+Find products with lowest sales.
+
+STEP 1: CREATE WORKSHEET
+------------------------
+Rename:
+Bottom 10 Products
+
+STEP 2: ADD PRODUCT NAME
+------------------------
+1. Drag Description → Rows
+
+STEP 3: ADD SALES
+-----------------
+1. Drag Total Sales → Columns
+
+STEP 4: SORT ASCENDING
+----------------------
+1. Click ascending sort icon
+
+STEP 5: APPLY BOTTOM FILTER
+---------------------------
+1. Right click Description
+2. Filter
+3. Top Tab
+4. Select:
+   - Bottom
+   - 10
+   - SUM(Total Sales)
+
+5. Click OK
+
+STEP 6: SELECT VISUALIZATION
+----------------------------
+Choose:
+Horizontal Bar Chart
+
+FINAL RESULT
+-------------
+Displays bottom 10 products.
+
+===============================================================================
+2(c) FIND AND PLOT TOP 5 PURCHASE ORDERS
+===============================================================================
+
+OBJECTIVE
+---------
+Find highest value purchase orders.
+
+STEP 1: CREATE WORKSHEET
+------------------------
+Rename:
+Top 5 Orders
+
+STEP 2: CONVERT INVOICE NO TO DIMENSION
+---------------------------------------
+1. Right click Invoice No
+2. Select:
+   Convert to Dimension
+
+STEP 3: ADD INVOICE NUMBER
+--------------------------
+1. Drag Invoice No → Rows
+
+STEP 4: ADD SALES
+-----------------
+1. Drag Total Sales → Columns
+
+STEP 5: SORT DESCENDING
+-----------------------
+1. Click descending sort icon
+
+STEP 6: APPLY TOP 5 FILTER
+--------------------------
+1. Right click Invoice No
+2. Filter
+3. Top Tab
+4. Top 5 by SUM(Total Sales)
+
+STEP 7: SELECT VISUALIZATION
+----------------------------
+Choose:
+Horizontal Bar Chart
+
+FINAL RESULT
+-------------
+Displays top 5 purchase orders.
+
+===============================================================================
+2(d) FIND AND PLOT MOST POPULAR PRODUCTS BASED ON SALES
+===============================================================================
+
+OBJECTIVE
+---------
+Find highest selling products.
+
+STEP 1: CREATE WORKSHEET
+------------------------
+Rename:
+Popular Products
+
+STEP 2: ADD PRODUCT NAME
+------------------------
+1. Drag Description → Rows
+
+STEP 3: ADD SALES
+-----------------
+1. Drag Total Sales → Columns
+
+STEP 4: SORT DESCENDING
+-----------------------
+1. Click descending sort icon
+
+STEP 5: OPTIONAL FILTER
+-----------------------
+Apply Top 10 filter
+
+STEP 6: SELECT VISUALIZATION
+----------------------------
+Choose:
+- Tree Map
+OR
+- Bar Chart
+
+FINAL RESULT
+-------------
+Displays most popular products.
+
+===============================================================================
+2(e) FIND AND PLOT HALF YEARLY SALES FOR 2011
+===============================================================================
+
+OBJECTIVE
+---------
+Compare H1 and H2 sales for 2011.
+
+STEP 1: CREATE WORKSHEET
+------------------------
+Rename:
+Half Yearly Sales 2011
+
+STEP 2: FILTER YEAR
+-------------------
+1. Drag Invoice Date → Filters
+2. Select Years
+3. Choose 2011
+4. Click OK
+
+STEP 3: CREATE HALF YEAR FIELD
+------------------------------
+1. Go to Analysis → Create Calculated Field
+2. Name:
+   Half Year
+
+3. Formula:
+
+IF DATEPART('month',[Invoice Date]) <= 6 THEN "H1"
+ELSE "H2"
+END
+
+4. Click OK
+
+STEP 4: BUILD VISUALIZATION
+---------------------------
+1. Drag Half Year → Columns
+2. Drag SUM(Total Sales) → Rows
+
+STEP 5: SELECT CHART
+--------------------
+Choose:
+Bar Chart
+
+FINAL RESULT
+-------------
+Displays half yearly sales.
+
+===============================================================================
+2(f) FIND AND PLOT COUNTRY-WISE QUANTITY ON GEOSPATIAL GRAPH
+===============================================================================
+
+OBJECTIVE
+---------
+Display quantity sold geographically.
+
+STEP 1: CREATE WORKSHEET
+------------------------
+Rename:
+Country Quantity Map
+
+STEP 2: CREATE MAP
+------------------
+1. Double click Country
+
+STEP 3: ADD QUANTITY
+--------------------
+1. Drag Quantity → Color
+2. Drag Quantity → Size
+
+STEP 4: ADD LABELS
+------------------
+1. Drag Country → Label
+2. Drag Quantity → Label
+
+STEP 5: SELECT MAP TYPE
+-----------------------
+Choose:
+- Filled Map
+OR
+- Symbol Map
+
+FINAL RESULT
+-------------
+Displays country-wise quantity map.
+
+===============================================================================
+DASHBOARD CREATION
+===============================================================================
+
+OBJECTIVE
+---------
+Combine all worksheets into one dashboard.
+
+STEP 1: CREATE DASHBOARD
+------------------------
+1. Click New Dashboard icon
+
+STEP 2: SET DASHBOARD SIZE
+--------------------------
+1. Left Panel → Size
+2. Choose:
+   - Automatic
+   OR
+   - Desktop Browser
+
+STEP 3: ADD WORKSHEETS
+----------------------
+1. Drag worksheets into dashboard
+2. Arrange properly
+
+Suggested Layout:
+- Top Row → Product Charts
+- Middle Row → Sales Charts
+- Bottom Row → Maps
+
+STEP 4: RESIZE CHARTS
+---------------------
+1. Click chart
+2. Drag borders to resize
+
+STEP 5: ADD TITLE
+-----------------
+1. Dashboard → Show Title
+2. Rename:
+   Retail Sales Analysis Dashboard
+
+STEP 6: ADD FILTERS
+-------------------
+1. Click dropdown on worksheet
+2. Select:
+   Use as Filter
+
+STEP 7: SAVE WORKBOOK
+---------------------
+1. File → Save As
+2. Enter workbook name
+3. Click Save
+
+===============================================================================
+CONCLUSION
+===============================================================================
+
+Using Tableau, various business insights were extracted from the Retail Dataset
+using:
+- Bar Charts
+- Pie Charts
+- Tree Maps
+- Line Charts
+- Geospatial Maps
+- Filters
+- Calculated Fields
+- Ranking Operations
+
+The dashboard helps understand:
+- Product performance
+- Customer behavior
+- Country-wise sales
+- Sales trends
+- Purchase order analysis
